@@ -1,0 +1,734 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>NMAMIT | Campus Booking Portal</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --burgundy: #750020;
+      --burgundy-dark: #4e0016;
+      --gold: #e0b83f;
+      --gold-light: #f8e9ad;
+      --navy: #142238;
+      --text: #19253a;
+      --muted: #738096;
+      --border: #dfe5ed;
+      --surface: #ffffff;
+      --background: #f5f7fb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(ellipse at 8% 8%, #f2e4e9 0, transparent 35%),
+        radial-gradient(ellipse at 95% 90%, #eee6c9 0, transparent 32%),
+        var(--background);
+      color: var(--text);
+      font-family: "Inter", sans-serif;
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .portal {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      width: 100%;
+      max-width: 1000px;
+      min-height: 640px;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid #e6e9ef;
+      border-radius: 24px;
+      box-shadow: 0 24px 80px #17243b17;
+    }
+
+    /* Left branding panel */
+
+    .brand-panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      padding: 42px 36px;
+      color: white;
+      background:
+        radial-gradient(circle at 100% 0%, #9a2445 0, transparent 40%),
+        linear-gradient(145deg, var(--burgundy), var(--burgundy-dark));
+    }
+
+    .brand-panel::before,
+    .brand-panel::after {
+      position: absolute;
+      content: "";
+      border: 1px solid #ffffff18;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .brand-panel::before {
+      width: 330px;
+      height: 330px;
+      right: -170px;
+      top: 150px;
+    }
+
+    .brand-panel::after {
+      width: 240px;
+      height: 240px;
+      right: -125px;
+      top: 195px;
+    }
+
+    .brand-content,
+    .brand-footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .brand-logo {
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      width: 52px;
+      height: 52px;
+      color: var(--burgundy);
+      background: white;
+      border: 2px solid var(--gold);
+      border-radius: 15px;
+      font-family: "Outfit", sans-serif;
+      font-size: 23px;
+      font-weight: 800;
+    }
+
+    .brand-name {
+      margin: 0;
+      font-family: "Outfit", sans-serif;
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-tag {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 4px 9px;
+      color: #342600;
+      background: var(--gold);
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .brand-description {
+      max-width: 350px;
+      margin-top: 75px;
+    }
+
+    .eyebrow {
+      color: var(--gold-light);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .brand-description h2 {
+      margin: 17px 0;
+      font-family: "Outfit", sans-serif;
+      font-size: clamp(32px, 3.6vw, 43px);
+      line-height: 1.13;
+      letter-spacing: -1px;
+    }
+
+    .brand-description p {
+      color: #ffffffbf;
+      font-size: 14px;
+      line-height: 1.9;
+    }
+
+    .feature-list {
+      display: grid;
+      gap: 17px;
+      margin-top: 36px;
+    }
+
+    .feature {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      color: #ffffffeb;
+      font-size: 13px;
+    }
+
+    .feature-icon {
+      display: grid;
+      place-items: center;
+      width: 37px;
+      height: 37px;
+      flex-shrink: 0;
+      color: var(--gold-light);
+      background: #ffffff12;
+      border: 1px solid #ffffff1c;
+      border-radius: 11px;
+      font-size: 17px;
+    }
+
+    .brand-footer {
+      margin-top: 50px;
+      padding-top: 18px;
+      border-top: 1px solid #ffffff24;
+      color: #ffffffa8;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    /* Right form panel */
+
+    .form-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 46px 48px;
+    }
+
+    .form-topline {
+      margin-bottom: 32px;
+    }
+
+    .form-topline .mini-label {
+      color: var(--burgundy);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .form-topline h1 {
+      margin: 12px 0 9px;
+      font-family: "Outfit", sans-serif;
+      font-size: 34px;
+      line-height: 1.2;
+      letter-spacing: -1px;
+    }
+
+    .form-topline p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    form {
+      width: 100%;
+    }
+
+    .field {
+      margin-top: 19px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      color: #344158;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .field input,
+    .field select {
+      display: block;
+      width: 100%;
+      min-height: 47px;
+      padding: 12px 14px;
+      color: var(--text);
+      background: #fbfcfe;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      font-size: 13px;
+      transition: border-color 0.2s, box-shadow 0.2s,
+                  background 0.2s;
+    }
+
+    .field input::placeholder {
+      color: #9aa5b5;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      background: white;
+      border-color: var(--burgundy);
+      box-shadow: 0 0 0 4px #75002010;
+    }
+
+    .field input:focus-visible,
+    .field select:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    .field-hint {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .primary-btn {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 49px;
+      margin-top: 27px;
+      padding: 13px 18px;
+      color: white;
+      background: linear-gradient(100deg, var(--burgundy), #8e1235);
+      border: 0;
+      border-radius: 10px;
+      box-shadow: 0 6px 15px #75002020;
+      font-size: 13px;
+      font-weight: 700;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 9px 20px #75002030;
+    }
+
+    .primary-btn:active {
+      transform: translateY(0);
+    }
+
+    .switch {
+      display: block;
+      width: 100%;
+      margin-top: 17px;
+      padding: 8px;
+      color: var(--burgundy);
+      background: transparent;
+      border: 0;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .switch:hover {
+      background: #75002008;
+      text-decoration: underline;
+    }
+
+    .form-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 25px;
+      color: #98a2b3;
+      font-size: 10px;
+    }
+
+    .form-divider::before,
+    .form-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #e9edf3;
+    }
+
+    .security-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin-top: 18px;
+      padding: 12px;
+      color: #59677d;
+      background: #f7f8fb;
+      border: 1px solid #edf0f5;
+      border-radius: 10px;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .security-note span {
+      color: var(--burgundy);
+      font-size: 14px;
+    }
+
+    #message {
+      margin: 15px 0 0;
+      color: #344158;
+      font-size: 12px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .form-bottom {
+      margin-top: 30px;
+      color: #929bad;
+      text-align: center;
+      font-size: 10px;
+      line-height: 1.8;
+    }
+
+    /* Responsive */
+
+    @media (max-width: 780px) {
+      body {
+        padding: 18px;
+      }
+
+      .portal {
+        grid-template-columns: 1fr;
+        max-width: 490px;
+        min-height: auto;
+      }
+
+      .brand-panel {
+        min-height: 190px;
+        padding: 25px 28px;
+      }
+
+      .brand-description {
+        margin-top: 28px;
+      }
+
+      .brand-description h2 {
+        max-width: 400px;
+        margin: 10px 0;
+        font-size: 29px;
+      }
+
+      .brand-description p,
+      .feature-list,
+      .brand-footer {
+        display: none;
+      }
+
+      .form-panel {
+        padding: 32px 28px;
+      }
+
+      .form-topline {
+        margin-bottom: 20px;
+      }
+
+      .form-topline h1 {
+        font-size: 30px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      body {
+        padding: 10px;
+      }
+
+      .brand-panel,
+      .form-panel {
+        padding: 24px 20px;
+      }
+
+      .brand-name {
+        font-size: 23px;
+      }
+
+      .form-topline h1 {
+        font-size: 27px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="portal">
+
+    <!-- Branding panel -->
+    <aside class="brand-panel">
+      <div class="brand-content">
+        <div class="brand-header">
+          <div class="brand-logo" aria-hidden="true">N</div>
+          <div>
+            <h2 class="brand-name">NMAMIT</h2>
+            <span class="brand-tag">CAMPUS HUB</span>
+          </div>
+        </div>
+
+        <div class="brand-description">
+          <span class="eyebrow">One campus. One calendar.</span>
+
+          <h2>Campus events, organized smarter.</h2>
+
+          <p>
+            Your central destination for managing campus events,
+            discovering activities, and reserving university venues.
+          </p>
+
+          <div class="feature-list">
+            <div class="feature">
+              <div class="feature-icon" aria-hidden="true">▦</div>
+              <span>Explore the campus event calendar</span>
+            </div>
+
+            <div class="feature">
+              <div class="feature-icon" aria-hidden="true">✓</div>
+              <span>Check venue availability in real time</span>
+            </div>
+
+            <div class="feature">
+              <div class="feature-icon" aria-hidden="true">⌂</div>
+              <span>Manage reservations in one place</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="brand-footer">
+        Nitte Mahalinga Adyanthaya Memorial Institute of Technology
+        <br>
+        Campus Event &amp; Location Booking Portal
+      </div>
+    </aside>
+
+    <!-- Login and registration panel -->
+    <section class="form-panel">
+
+      <div class="form-topline">
+        <span class="mini-label" id="formEyebrow">Welcome back</span>
+        <h1 id="heading">Sign in to your account</h1>
+        <p id="formDescription">
+          Enter your NMAMIT credentials to continue to your campus portal.
+        </p>
+      </div>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginEmail">NMAMIT email address</label>
+          <input
+            id="loginEmail"
+            name="email"
+            type="email"
+            placeholder="you@nmamit.in"
+            autocomplete="username"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input
+            id="loginPassword"
+            name="password"
+            type="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          >
+        </div>
+
+        <button class="primary-btn" type="submit">
+          Sign in <span aria-hidden="true">→</span>
+        </button>
+
+        <button type="button" class="switch" id="showRegister">
+          New to the portal? Create an account
+        </button>
+      </form>
+
+      <form id="registerForm" class="hidden">
+        <div class="field">
+          <label for="fullName">Full name</label>
+          <input
+            id="fullName"
+            name="name"
+            type="text"
+            placeholder="Enter your full name"
+            autocomplete="name"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="registerEmail">NMAMIT email address</label>
+          <input
+            id="registerEmail"
+            name="email"
+            type="email"
+            placeholder="you@nmamit.in"
+            autocomplete="email"
+            required
+          >
+          <span class="field-hint">
+            Use your official @nmamit.in email address.
+          </span>
+        </div>
+
+        <div class="field">
+          <label for="department">Department</label>
+          <select id="department" name="department" required>
+            <option value="">Select your department</option>
+            <option value="Computer and Information Science">
+              Computer and Information Science
+            </option>
+            <option value="Computer Science and Engineering">
+              Computer Science and Engineering
+            </option>
+            <option value="Information Science and Engineering">
+              Information Science and Engineering
+            </option>
+            <option value="Electronics and Communication">
+              Electronics and Communication
+            </option>
+            <option value="Electrical and Electronics">
+              Electrical and Electronics
+            </option>
+            <option value="Mechanical Engineering">
+              Mechanical Engineering
+            </option>
+            <option value="Civil Engineering">
+              Civil Engineering
+            </option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="registerRole">Register as</label>
+          <select id="registerRole" name="role" required>
+            <option value="student" selected>Student</option>
+            <option value="faculty">Faculty</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="registerPassword">Create password</label>
+          <input
+            id="registerPassword"
+            name="password"
+            type="password"
+            placeholder="At least 8 characters"
+            minlength="8"
+            autocomplete="new-password"
+            required
+          >
+          <span class="field-hint">
+            Choose a password with at least 8 characters.
+          </span>
+        </div>
+
+        <button class="primary-btn" type="submit">
+          Create account <span aria-hidden="true">→</span>
+        </button>
+
+        <button type="button" class="switch" id="showLogin">
+          Already have an account? Sign in
+        </button>
+      </form>
+
+      <div class="form-divider">SECURE CAMPUS ACCESS</div>
+
+      <div class="security-note">
+        <span aria-hidden="true">◆</span>
+        <div>
+          <strong>Official campus access</strong><br>
+          Use your authorized NMAMIT account. Your access permissions
+          depend on your account role.
+        </div>
+      </div>
+
+      <p id="message" role="status" aria-live="polite"></p>
+
+      <div class="form-bottom">
+        NMAMIT Campus Hub &nbsp;·&nbsp; Campus Event Booking
+      </div>
+
+    </section>
+  </main>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const heading = document.getElementById('heading');
+    const eyebrow = document.getElementById('formEyebrow');
+    const description = document.getElementById('formDescription');
+    const message = document.getElementById('message');
+
+    const showRegister = document.getElementById('showRegister');
+    const showLogin = document.getElementById('showLogin');
+
+    showRegister.addEventListener('click', function () {
+        loginForm.classList.add('hidden');
+        registerForm.classList.remove('hidden');
+
+        heading.textContent = 'Create your account';
+        eyebrow.textContent = 'Join the campus hub';
+        description.textContent =
+            'Register with your official NMAMIT email to get started.';
+
+        message.textContent = '';
+        console.log('Registration form opened');
+    });
+
+    showLogin.addEventListener('click', function () {
+        registerForm.classList.add('hidden');
+        loginForm.classList.remove('hidden');
+
+        heading.textContent = 'Sign in to your account';
+        eyebrow.textContent = 'Welcome back';
+        description.textContent =
+            'Enter your NMAMIT credentials to continue to your campus portal.';
+
+        message.textContent = '';
+        console.log('Login form opened');
+    });
+});
+</script>
+
+<script src="login.js"></script>
+</body>
+</html>

@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NMAMIT Campus Resource & Event Booking Portal</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script src="api.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        nitte: {
+                            maroon: '#800020',
+                            navy: '#0F172A',
+                            gold: '#D4AF37',
+                            goldlight: '#F5E6AB',
+                            burgundy: '#5B0017',
+                            accent: '#990026'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Outfit', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body class="h-full font-sans text-slate-800 flex flex-col min-h-screen bg-slate-50">
+
+    <!-- TOP BRANDING HEADER -->
+    <header class="bg-nitte-burgundy text-white shadow-lg sticky top-0 z-30 border-b-2 border-nitte-gold">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Brand / Logo -->
+                <div class="flex items-center space-x-3">
+                    <div class="bg-white p-2 rounded-xl shadow-md border border-nitte-gold flex items-center justify-center w-12 h-12">
+                        <i class="fa-solid fa-graduation-cap text-nitte-burgundy text-2xl"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <span class="font-heading font-extrabold text-xl sm:text-2xl tracking-wide text-white">NMAMIT</span>
+                            <span class="bg-nitte-gold text-nitte-navy text-xs font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">Campus Hub</span>
+                        </div>
+                        <p class="text-xs text-slate-200 font-light hidden sm:block">Nitte Mahalinga Adyanthaya Memorial Institute of Technology</p>
+                    </div>
+                </div>
+
+                <!-- User Profile & Role Switcher -->
+                <div class="flex items-center space-x-4">
+                    <div id="userInfoContainer" class="hidden sm:flex items-center space-x-3 bg-black/20 px-3 py-1.5 rounded-xl border border-white/10">
+                        <div class="w-8 h-8 rounded-full bg-nitte-gold text-nitte-burgundy font-bold flex items-center justify-center text-sm shadow" id="userAvatar">
+                            U
+                        </div>
+                        <div class="text-left">
+                            <div class="text-xs font-semibold text-white flex items-center gap-1" id="userNameDisplay">User</div>
+                            <div class="text-[10px] text-nitte-goldlight" id="userRoleBadge">Student</div>
+                        </div>
+                    </div>
+
+                    <!-- Role Selector Dropdown -->
+                    <div class="relative">
+                        
+<select
+    id="roleSelector"
+    onchange="handleRoleChange(this.value)"
+    class="bg-white/10 text-white border border-yellow-500 rounded-lg px-4 py-3 font-semibold focus:outline-none"
+>
+    <option value="student" class="text-slate-900 bg-white">
+        Role: Student
+    </option>
+    <option value="faculty" class="text-slate-900 bg-white">
+        Role: Faculty
+    </option>
+    <option value="admin" class="text-slate-900 bg-white">
+        Role: Admin
+    </option>
+</select>
+
+                    </div>
+
+                    <!-- Auth Button -->
+                    <button id="authBtn" onclick="toggleAuthModal()" class="bg-nitte-gold hover:bg-yellow-500 text-nitte-navy text-xs sm:text-sm font-bold px-4 py-2 rounded-lg transition-all shadow-md hover:shadow-lg flex items-center space-x-1">
+                        <i class="fa-solid fa-right-to-bracket mr-1"></i>
+                        <span id="authBtnText">Login</span>
+                    <button id="logoutButton" type="button">Logout</button>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Navigation Tabs -->
+        <nav class="bg-nitte-navy text-white text-sm border-t border-white/10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 sm:space-x-4 overflow-x-auto">
+                <button onclick="switchTab('calendarTab')" id="nav-calendarTab" class="nav-tab text-nitte-gold border-b-2 border-nitte-gold font-semibold px-4 py-3 flex items-center space-x-2 whitespace-nowrap">
+                    <i class="fa-regular fa-calendar-days"></i>
+                    <span>Master Calendar</span>
+                </button>
+                <button onclick="switchTab('bookingTab')" id="nav-bookingTab" class="nav-tab text-slate-300 hover:text-white px-4 py-3 flex items-center space-x-2 whitespace-nowrap">
+                    <i class="fa-solid fa-plus-circle"></i>
+                    <span>Book Venue</span>
+                </button>
+                <button onclick="switchTab('myBookingsTab')" id="nav-myBookingsTab" class="nav-tab text-slate-300 hover:text-white px-4 py-3 flex items-center space-x-2 whitespace-nowrap">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>My Bookings</span>
+                    <span id="userBookingBadge" class="bg-nitte-gold text-nitte-navy text-[10px] font-extrabold px-1.5 py-0.5 rounded-full hidden">0</span>
+                </button>
+                <button onclick="switchTab('adminTab')" id="nav-adminTab" class="nav-tab text-slate-300 hover:text-white px-4 py-3 flex items-center space-x-2 whitespace-nowrap hidden">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span>Admin Desk</span>
+                    <span id="pendingBadge" class="bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full hidden">0</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- TAB 1: MASTER CALENDAR VIEW -->
+        <section id="calendarTab" class="tab-content block space-y-6">
+            <!-- Filter Bar -->
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+                    <!-- Venue Filter -->
+                    <div class="w-full sm:w-auto min-w-[200px]">
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Filter Venue</label>
+                        <select id="filterVenue" onchange="renderCalendar()" class="w-full text-xs font-medium bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-nitte-burgundy focus:outline-none">
+                            <option value="ALL">All Venues</option>
+                            <option value="Sadananda Auditorium">Sadananda Auditorium</option>
+                            <option value="Phalguni Hall">Phalguni Hall</option>
+                            <option value="APJ Abdul Kalam Block Hall">APJ Abdul Kalam Block Hall</option>
+                            <option value="Netravathi Auditorium">Netravathi Auditorium</option>
+                            <option value="Central Library Discussion Room">Central Library Discussion Room</option>
+                            <option value="Campus Ground">Campus Ground</option>
+                        </select>
+                    </div>
+
+                    <!-- Category Filter -->
+                    <div class="w-full sm:w-auto min-w-[160px]">
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Event Category</label>
+                        <select id="filterCategory" onchange="renderCalendar()" class="w-full text-xs font-medium bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-nitte-burgundy focus:outline-none">
+                            <option value="ALL">All Categories</option>
+                            <option value="Academic">Academic</option>
+                            <option value="Cultural">Cultural</option>
+                            <option value="Sports">Sports</option>
+                            <option value="Club Event">Club Event</option>
+                            <option value="Workshop">Workshop</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Calendar View Switcher & Month Navigation -->
+                <div class="flex items-center justify-between w-full lg:w-auto gap-4">
+                    <div class="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200">
+                        <button onclick="changeView('month')" id="btnViewMonth" class="px-3 py-1 text-xs font-semibold rounded-md bg-white text-nitte-burgundy shadow-xs">Month</button>
+                        <button onclick="changeView('week')" id="btnViewWeek" class="px-3 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900">Week</button>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        <button onclick="navigateCalendar(-1)" class="p-2 hover:bg-slate-100 rounded-lg text-slate-600 border border-slate-200">
+                            <i class="fa-solid fa-chevron-left text-xs"></i>
+                        </button>
+                        <span id="calendarMonthLabel" class="text-sm font-bold text-slate-800 min-w-[130px] text-center">October 2026</span>
+                        <button onclick="navigateCalendar(1)" class="p-2 hover:bg-slate-100 rounded-lg text-slate-600 border border-slate-200">
+                            <i class="fa-solid fa-chevron-right text-xs"></i>
+                        </button>
+                        <button onclick="jumpToToday()" class="px-2.5 py-1.5 text-xs font-semibold text-nitte-burgundy bg-rose-50 hover:bg-rose-100 rounded-lg border border-rose-200">Today</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-600 bg-white px-4 py-2.5 rounded-lg border border-slate-200">
+                <span class="text-slate-400 font-semibold">Categories:</span>
+                <span class="inline-flex items-center"><span class="w-3 h-3 rounded-full bg-indigo-500 mr-1.5"></span>Academic</span>
+                <span class="inline-flex items-center"><span class="w-3 h-3 rounded-full bg-pink-500 mr-1.5"></span>Cultural</span>
+                <span class="inline-flex items-center"><span class="w-3 h-3 rounded-full bg-emerald-500 mr-1.5"></span>Sports</span>
+                <span class="inline-flex items-center"><span class="w-3 h-3 rounded-full bg-amber-500 mr-1.5"></span>Club Event</span>
+                <span class="inline-flex items-center"><span class="w-3 h-3 rounded-full bg-purple-500 mr-1.5"></span>Workshop</span>
+            </div>
+
+            <!-- Calendar Container -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div id="calendarGrid" class="w-full">
+                    <!-- Calendar JS will inject grid here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: BOOKING FORM -->
+        <section id="bookingTab" class="tab-content hidden space-y-6 max-w-4xl mx-auto">
+            <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200">
+                <div class="border-b border-slate-200 pb-4 mb-6">
+                    <h2 class="text-xl font-heading font-bold text-nitte-burgundy flex items-center gap-2">
+                        <i class="fa-solid fa-calendar-plus text-nitte-gold"></i>
+                        Request Campus Location / Event Slot
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-1">Submit venue reservations for academic, club, or cultural campus events. Real-time conflict checks will validate venue availability.</p>
+                </div>
+
+                <form id="bookingForm" onsubmit="handleBookingSubmit(event)" class="space-y-6">
+                    <!-- Venue Selection -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Select Venue / Location *</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="venueOptionsGrid">
+                            <!-- JS injected radio options -->
+                        </div>
+                    </div>
+
+                    <!-- Date & Time Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Date *</label>
+                            <input type="date" id="bookingDate" required onchange="checkConflicts()" class="w-full text-sm bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-nitte-burgundy focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Start Time *</label>
+                            <input type="time" id="startTime" required onchange="checkConflicts()" class="w-full text-sm bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-nitte-burgundy focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">End Time *</label>
+                            <input type="time" id="endTime" required onchange="checkConflicts()" class="w-full text-sm bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-nitte-burgundy focus:outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Real-time Conflict Alert Box -->
+                    <div id="conflictAlert" class="hidden p-4 rounded-xl border transition-all text-xs"></div>
+
+                    <!-- Event Details -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Event Title *</label>
+                            <input type="text" id="eventTitle" placeholder="e.g. Incridea Hackathon Briefing / AI Technical Talk" required class="w-full text-sm bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-nitte-burgundy focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Category *</label>
+                            <select id="eventCategory" required class="w-full text-sm bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-nitte-burgundy focus:outline-none">
+                                <option value="Academic">Academic</option>
+                                <option value="Cultural">Cultural</option>
+                                <option value="Sports">Sports</option>
+                                <option value="Club Event">Club Event</option>
+                                <option value="Workshop">Workshop</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Department *</label>
+                            <select id="deptSelect" required class="w-full text-sm bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-nitte-burgundy focus:outline-none">
+                                <option value="Computer Science & Engg (CSE)">CSE</option>
+                                <option value="Information Science & Engg (ISE)">ISE</option>
+                                <option value="Electronics & Comm (ECE)">ECE</option>
+                                <option value="Artificial Intelligence & ML (AIML)">AIML</option>
+                                <option value="Mechanical Engg (ME)">ME</option>
+                                <option value="Biotechnology (BT)">BT</option>
+                                <option value="Civil Engg (CIVIL)">CIVIL</option>
+                                <option value="Student Welfare Council">Student Welfare Council</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Organizer / Faculty Lead *</label>
+                            <input type="text" id="organizerName" placeholder="Dr. / Prof. / Student Name" required class="w-full text-sm bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-nitte-burgundy focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Expected Audience Count *</label>
+                            <input type="number" id="audienceSize" min="5" max="2000" placeholder="e.g. 150" required class="w-full text-sm bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-nitte-burgundy focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Event Description & Audio/Visual Requirements</label>
+                        <textarea id="eventDescription" rows="3" placeholder="Specify AV requirements, projector, sound setup, or special guest details..." class="w-full text-sm bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-nitte-burgundy focus:outline-none"></textarea>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="pt-2 flex justify-end">
+                        <button type="submit" id="submitBookingBtn" class="bg-nitte-burgundy hover:bg-nitte-accent text-white font-bold px-6 py-3 rounded-xl shadow-md transition-all flex items-center space-x-2 text-sm">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>Submit Request for Approval</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- TAB 3: MY BOOKINGS -->
+        <section id="myBookingsTab" class="tab-content hidden space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h2 class="text-xl font-heading font-bold text-slate-800">My Location Reservations</h2>
+                    <p class="text-xs text-slate-500">Track status, edit or withdraw your venue requests.</p>
+                </div>
+                <button onclick="switchTab('bookingTab')" class="bg-nitte-burgundy text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-nitte-accent shadow-xs">
+                    + New Reservation
+                </button>
+            </div>
+
+            <!-- List Container -->
+            <div id="myBookingsList" class="space-y-3">
+                <!-- JS render list -->
+            </div>
+        </section>
+
+        <!-- TAB 4: ADMIN APPROVAL DESK -->
+        <section id="adminTab" class="tab-content hidden space-y-6">
+            <div class="bg-slate-900 text-white p-6 rounded-2xl shadow-md border border-slate-800 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span class="bg-red-500 text-white text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded">Admin Mode</span>
+                        <h2 class="text-xl font-heading font-bold">Venue Approval Desk</h2>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-1">Review venue requests from students and faculty. Approved slots immediately synchronize with the Master Calendar.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs text-slate-400">Filter Status:</span>
+                    <select id="adminStatusFilter" onchange="renderAdminDesk()" class="bg-slate-800 text-xs text-white border border-slate-700 rounded-lg px-3 py-1.5 focus:outline-none">
+                        <option value="ALL">All Statuses</option>
+                        <option value="Pending" selected>Pending Approval</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Rejected">Rejected</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Admin Requests Table / Cards -->
+            <div id="adminRequestsList" class="space-y-4">
+                <!-- JS populated -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- AUTH MODAL -->
+    <div id="authModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-100 transform transition-all">
+            <div class="bg-nitte-burgundy p-6 text-white text-center relative">
+                <button onclick="toggleAuthModal()" class="absolute top-4 right-4 text-white/70 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+                <div class="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-3 text-nitte-gold text-2xl">
+                    <i class="fa-solid fa-user-lock"></i>
+                </div>
+                <h3 class="text-lg font-heading font-bold">NMAMIT Portal Sign In</h3>
+                <p class="text-xs text-slate-200 mt-1">Must use official <span class="text-nitte-gold font-semibold">@nmamit.in</span> domain email address</p>
+            </div>
+            
+            <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">NMAMIT Email Address</label>
+                    <input type="email" id="loginEmail" placeholder="username@nmamit.in" required class="w-full text-sm bg-slate-50 border border-slate-300 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-nitte-burgundy focus:outline-none">
+                    <p class="text-[11px] text-slate-500 mt-1">Example: <span class="font-mono text-slate-700">rahul.21cs@nmamit.in</span> or <span class="font-mono text-slate-700">faculty@nmamit.in</span></p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Select Role</label>
+                    <select id="loginRole" class="w-full text-sm bg-slate-50 border border-slate-300 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-nitte-burgundy focus:outline-none">
+                        <option value="student">Student Representative</option>
+                        <option value="faculty">Faculty Advisor / HOD</option>
+                        <option value="admin">Dean / Campus Facility Admin</option>
+                    </select>
+                </div>
+                
+<div>
+    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">
+        Password
+    </label>
+    <input
+        type="password"
+        id="loginPassword"
+        placeholder="Enter your password"
+        required
+        class="w-full text-sm bg-slate-50 border border-slate-300 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-nitte-burgundy focus:outline-none"
+    >
+</div>
+
+                <div id="loginError" class="text-xs text-red-600 bg-red-50 p-2.5 rounded-lg border border-red-200 hidden"></div>
+
+                <button type="submit" class="w-full bg-nitte-burgundy hover:bg-nitte-accent text-white font-bold py-2.5 rounded-xl transition-all text-sm shadow-md">
+                    Authenticate & Access
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- EVENT DETAILS MODAL -->
+    <div id="eventModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-100">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-start bg-slate-50" id="eventModalHeader">
+                <div>
+                    <span id="eventModalCategory" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">Academic</span>
+                    <h3 id="eventModalTitle" class="text-lg font-heading font-bold text-slate-900 mt-1">Event Title</h3>
+                </div>
+                <button onclick="closeEventModal()" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <div class="p-6 space-y-4 text-xs sm:text-sm">
+                <div class="grid grid-cols-2 gap-4 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <div>
+                        <span class="text-slate-400 text-xs block">Venue</span>
+                        <span id="eventModalVenue" class="font-semibold text-slate-800">Sadananda Auditorium</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 text-xs block">Department</span>
+                        <span id="eventModalDept" class="font-semibold text-slate-800">CSE</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 text-xs block">Date</span>
+                        <span id="eventModalDate" class="font-semibold text-slate-800">2026-10-15</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 text-xs block">Time Slot</span>
+                        <span id="eventModalTime" class="font-semibold text-slate-800">09:30 AM - 12:30 PM</span>
+                    </div>
+                </div>
+
+                <div>
+                    <span class="text-slate-400 text-xs block">Organizer / Lead</span>
+                    <span id="eventModalOrganizer" class="font-medium text-slate-800">Dr. Suresh Kumar</span>
+                </div>
+
+                <div>
+                    <span class="text-slate-400 text-xs block">Description</span>
+                    <p id="eventModalDesc" class="text-slate-600 text-xs mt-1 leading-relaxed bg-slate-50 p-3 rounded-lg border border-slate-100">No additional details provided.</p>
+                </div>
+
+                <div class="flex items-center justify-between pt-2">
+                    <span class="text-xs text-slate-400">Expected Attendance: <span id="eventModalAudience" class="font-bold text-slate-700">150</span></span>
+                    <span id="eventModalStatus" class="px-2.5 py-1 rounded-full text-[11px] font-bold">Approved</span>
+                </div>
+            </div>
+
+            <div class="p-4 bg-slate-50 border-t border-slate-100 flex justify-end">
+                <button onclick="closeEventModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-2 rounded-lg text-xs">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Default venues catalog
+        const CAMPUS_VENUES = [
+            { id: 'v1', name: 'Sadananda Auditorium', capacity: 1200, icon: 'fa-landmark' },
+            { id: 'v2', name: 'Phalguni Hall', capacity: 300, icon: 'fa-users' },
+            { id: 'v3', name: 'APJ Abdul Kalam Block Hall', capacity: 250, icon: 'fa-chalkboard-user' },
+    
+            { id: 'v5', name: 'Central Library Discussion Room', capacity: 50, icon: 'fa-book' },
+            { id: 'v6', name: 'Campus Ground', capacity: 2000, icon: 'fa-futbol' }
+        ];
+
+        // Seed data for initial view (October 2026)
+        const SEED_BOOKINGS = [
+            {
+                id: 'bk-101',
+                title: 'Incridea National Cultural Fest Launch',
+                venue: 'Sadananda Auditorium',
+                date: '2026-10-12',
+                startTime: '09:00',
+                endTime: '13:00',
+                category: 'Cultural',
+                dept: 'Student Welfare Council',
+                organizer: 'Prof. Prashanth Kumar',
+                userEmail: 'swc@nmamit.in',
+                audience: 1000,
+                description: 'Annual cultural extravaganza preliminary inaugural ceremony.',
+                status: 'Approved'
+            },
+            {
+                id: 'bk-102',
+                title: 'AI & Deep Learning Symposium',
+                venue: 'APJ Abdul Kalam Block Hall',
+                date: '2026-10-15',
+                startTime: '10:00',
+                endTime: '16:00',
+                category: 'Academic',
+                dept: 'Computer Science & Engg (CSE)',
+                organizer: 'Dr. Venugopal',
+                userEmail: 'venugopal@nmamit.in',
+                audience: 200,
+                description: 'Keynote speakers from Industry partners on Generative AI.',
+                status: 'Approved'
+            },
+            {
+                id: 'bk-103',
+                title: 'Inter-Department Cricket Tournament',
+                venue: 'Campus Ground',
+                date: '2026-10-18',
+                startTime: '08:00',
+                endTime: '17:00',
+                category: 'Sports',
+                dept: 'Mechanical Engg (ME)',
+                organizer: 'Coach Rajesh',
+                userEmail: 'sports@nmamit.in',
+                audience: 500,
+                description: 'Annual Nitte Sports Trophy preliminaries.',
+                status: 'Approved'
+            },
+            {
+                id: 'bk-104',
+                title: 'Robotics Workshop: Autonomous Rovers',
+                venue: 'Phalguni Hall',
+                date: '2026-10-22',
+                startTime: '13:30',
+                endTime: '17:00',
+                category: 'Workshop',
+                dept: 'Electronics & Comm (ECE)',
+                organizer: 'ECE Robotics Club',
+                userEmail: 'robotics.ece@nmamit.in',
+                audience: 120,
+                description: 'Hands-on ROS2 and Microcontroller session.',
+                status: 'Approved'
+            },
+            {
+                id: 'bk-105',
+                title: 'Coding Hackathon Pitching Round',
+                venue: 'Central Library Discussion Room',
+                date: '2026-10-25',
+                startTime: '10:00',
+                endTime: '12:30',
+                category: 'Club Event',
+                dept: 'Information Science & Engg (ISE)',
+                organizer: 'ACM Student Chapter',
+                userEmail: 'acm.ise@nmamit.in',
+                audience: 40,
+                description: 'Final pitch to venture mentors.',
+                status: 'Pending'
+            }
+        ];
+
+        // Global State
+        let currentUser = null; // { email, role, name }
+        let bookings = [];
+        let currentDate = new Date(2026, 9, 1); // Default Oct 2026
+        let currentCalendarView = 'month';
+
+        // Initialization
+        window.onload = function() {
+            loadState();
+            setupVenueRadioOptions();
+            renderCalendar();
+            renderMyBookings();
+            renderAdminDesk();
+            updateBadges();
+        };
+
+        
+function loadState() {
+    // Load saved bookings
+    const savedBookings = localStorage.getItem('nmamit_bookings');
+
+    if (savedBookings) {
+        bookings = JSON.parse(savedBookings);
+    } else {
+        bookings = [...SEED_BOOKINGS];
+        saveState();
+    }
+
+    // Load the logged-in user from the login page
+    const savedUser =
+        localStorage.getItem('currentUser') ||
+        localStorage.getItem('nmamit_user');
+
+    if (savedUser) {
+        try {
+            currentUser = JSON.parse(savedUser);
+        } catch (error) {
+            console.error('Could not read saved user:', error);
+            currentUser = null;
+        }
+    } else {
+        currentUser = null;
+    }
+
+    // Update the interface
+    updateUserUI();
+}
+
+        function saveState() {
+            localStorage.setItem('nmamit_bookings', JSON.stringify(bookings));
+        }
+
+        function toggleAuthModal() {
+            const modal = document.getElementById('authModal');
+            modal.classList.toggle('hidden');
+        }
+
+        
+async function handleLoginSubmit(e) {
+    e.preventDefault();
+
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const errorDiv = document.getElementById('loginError');
+
+    if (!email.toLowerCase().endsWith('@nmamit.in')) {
+        errorDiv.innerText =
+            'Access Restricted: Use your official @nmamit.in email.';
+        errorDiv.classList.remove('hidden');
+        return;
+    }
+
+    errorDiv.classList.add('hidden');
+
+    try {
+        const data = await apiLogin(email, password);
+
+        // Trust the role returned by the backend, not the dropdown.
+        currentUser = {
+            _id: data._id,
+            name: data.name,
+            email: data.email,
+            role: data.role
+        };
+
+        localStorage.setItem('nmamit_user', JSON.stringify(currentUser));
+
+        updateUserUI();
+        toggleAuthModal();
+        renderMyBookings();
+        renderAdminDesk();
+        updateBadges();
+
+        // Keep the displayed role in sync with the authenticated account.
+        document.getElementById('loginRole').value = data.role;
+
+        const roleSelector = document.getElementById('roleSelector');
+        if (roleSelector) {
+            roleSelector.value = data.role;
+        }
+
+        document.getElementById('loginPassword').value = '';
+
+    } catch (error) {
+        errorDiv.innerText = error.message || 'Login failed. Please try again.';
+        errorDiv.classList.remove('hidden');
+    }
+}
+
+
+     
+async function handleRoleChange(newRole) {
+    const roleSelector = document.getElementById('roleSelector');
+    const previousRole = currentUser?.role || 'student';
+
+    if (newRole !== 'admin') {
+        alert('To change accounts, use Switch User or Logout.');
+
+        if (roleSelector) {
+            roleSelector.value = previousRole;
+        }
+        return;
+    }
+
+    const password = prompt('Enter the administrator password:');
+
+    if (!password) {
+        if (roleSelector) roleSelector.value = previousRole;
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            'http://localhost:5000/api/auth/admin-login',
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    email: 'eventbooking@nmamit.in',
+                    password
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || data.role !== 'admin' || !data.token) {
+            throw new Error(data.message || 'Admin authentication failed.');
+        }
+
+        currentUser = {
+            _id: data._id,
+            name: data.name,
+            email: data.email,
+            role: data.role,
+            department: data.department
+        };
+
+        localStorage.setItem('nmamit_user', JSON.stringify(currentUser));
+        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+        localStorage.setItem('nmamit_token', data.token);
+        localStorage.setItem('token', data.token);
+
+        if (roleSelector) roleSelector.value = 'admin';
+
+        updateUserUI();
+        renderAdminDesk();
+
+        alert('Admin authentication successful.');
+    } catch (error) {
+        if (roleSelector) roleSelector.value = previousRole;
+        alert(error.message || 'Admin authentication failed.');
+    }
+}
+
+
+
+        
+function updateUserUI() {
+    const authBtnText = document.getElementById('authBtnText');
+    const userInfoContainer = document.getElementById('userInfoContainer');
+    const userNameDisplay = document.getElementById('userNameDisplay');
+    const userRoleBadge = document.getElementById('userRoleBadge');
+    const userAvatar = document.getElementById('userAvatar');
+
+    const adminTabNav = document.getElementById('nav-adminTab');
+    const bookingTabNav = document.getElementById('nav-bookingTab');
+    const myBookingsTabNav = document.getElementById('nav-myBookingsTab');
+
+    if (!currentUser) {
+        adminTabNav.classList.add('hidden');
+        bookingTabNav.classList.remove('hidden');
+        myBookingsTabNav.classList.remove('hidden');
+        userInfoContainer.classList.add('hidden');
+        authBtnText.innerText = 'Login';
+
+        return;
+    }
+
+    const isAdmin =
+        String(currentUser.role || '').toLowerCase() === 'admin';
+
+    authBtnText.innerText = 'Switch User';
+
+    userInfoContainer.classList.remove('hidden');
+    userInfoContainer.classList.add('flex');
+
+    userNameDisplay.innerText =
+        currentUser.name || currentUser.email.split('@')[0];
+
+    userRoleBadge.innerText = currentUser.role.toUpperCase();
+
+    userAvatar.innerText =
+        (currentUser.name || currentUser.email)[0].toUpperCase();
+
+    // Admin sees Master Calendar and Admin Desk only.
+    adminTabNav.classList.toggle('hidden', !isAdmin);
+    bookingTabNav.classList.toggle('hidden', isAdmin);
+    myBookingsTabNav.classList.toggle('hidden', isAdmin);
+
+    // If an admin is on a hidden tab, return to Master Calendar.
+    const activeTab = document.querySelector(
+        '.tab-content:not(.hidden)'
+    );
+
+    if (
+        isAdmin &&
+        activeTab &&
+        ['bookingTab', 'myBookingsTab'].includes(activeTab.id)
+    ) {
+        switchTab('calendarTab');
+    }
+}
+
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hidden'));
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('text-nitte-gold', 'border-b-2', 'border-nitte-gold', 'font-semibold');
+                btn.classList.add('text-slate-300');
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.add('text-nitte-gold', 'border-b-2', 'border-nitte-gold', 'font-semibold');
+                activeBtn.classList.remove('text-slate-300');
+            }
+
+            if (tabId === 'calendarTab') renderCalendar();
+            if (tabId === 'myBookingsTab') renderMyBookings();
+            if (tabId === 'adminTab') renderAdminDesk();
+        }
+
+        function setupVenueRadioOptions() {
+            const grid = document.getElementById('venueOptionsGrid');
+            grid.innerHTML = CAMPUS_VENUES.map((v, idx) => `
+                <label class="relative flex items-start p-3 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer hover:border-nitte-burgundy transition-all">
+                    <input type="radio" name="venueSelect" value="${v.name}" ${idx === 0 ? 'checked' : ''} onchange="checkConflicts()" class="mt-1 text-nitte-burgundy focus:ring-nitte-burgundy">
+                    <div class="ml-3">
+                        <span class="block text-xs font-bold text-slate-800"><i class="fa-solid ${v.icon} text-nitte-burgundy mr-1"></i> ${v.name}</span>
+                        <span class="block text-[11px] text-slate-500">Capacity: ${v.capacity} Seats</span>
+                    </div>
+                </label>
+            `).join('');
+        }
+
+     async function checkConflicts() {
+    const dateVal = document.getElementById('bookingDate').value;
+    const startTimeVal = document.getElementById('startTime').value;
+    const endTimeVal = document.getElementById('endTime').value;
+
+    const selectedVenueObj = document.querySelector(
+        'input[name="venueSelect"]:checked'
+    );
+
+    const alertBox = document.getElementById('conflictAlert');
+
+    if (!dateVal || !startTimeVal || !endTimeVal || !selectedVenueObj) {
+        alertBox.classList.add('hidden');
+        return false;
+    }
+
+    const selectedVenue = selectedVenueObj.value;
+    const startDateTime = new Date(`${dateVal}T${startTimeVal}`);
+    const endDateTime = new Date(`${dateVal}T${endTimeVal}`);
+
+    if (endDateTime <= startDateTime) {
+        alertBox.className =
+            'p-4 rounded-xl border bg-rose-50 border-rose-200 text-rose-800 text-xs';
+        alertBox.innerHTML = '<strong>Invalid time:</strong> End time must be after start time.';
+        alertBox.classList.remove('hidden');
+        return true;
+    }
+
+    alertBox.className =
+        'p-3 rounded-xl border bg-slate-50 border-slate-200 text-slate-600 text-xs';
+    alertBox.textContent = 'Checking venue availability...';
+    alertBox.classList.remove('hidden');
+
+    try {
+        const params = new URLSearchParams({
+            venue: selectedVenue,
+            startTime: startDateTime.toISOString(),
+            endTime: endDateTime.toISOString()
+        });
+
+        const response = await fetch(
+            `http://localhost:5000/api/bookings/availability?${params}`
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || 'Availability check failed.');
+        }
+
+        if (!result.available) {
+            const conflict = result.conflicts?.[0];
+
+            alertBox.className =
+                'p-4 rounded-xl border bg-amber-50 border-amber-200 text-amber-800 text-xs';
+
+            alertBox.innerHTML = `
+                <strong>⚠ Slot Unavailable!</strong>
+                <p class="mt-1">
+                    ${conflict?.eventTitle || 'Another booking'} already overlaps
+                    with this time at ${selectedVenue}.
+                </p>
+                <p class="mt-1">Please choose another time or venue.</p>
+            `;
+
+            alertBox.classList.remove('hidden');
+            return true;
+        }
+
+        alertBox.className =
+            'p-3 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-800 text-xs';
+
+        alertBox.innerHTML = `
+            <strong>✓ Slot Clear:</strong>
+            ${selectedVenue} is available for the selected time.
+        `;
+
+        alertBox.classList.remove('hidden');
+        return false;
+
+    } catch (error) {
+        console.error('Availability check failed:', error);
+
+        alertBox.className =
+            'p-4 rounded-xl border bg-rose-50 border-rose-200 text-rose-800 text-xs';
+
+        alertBox.textContent =
+            'Could not check availability. Please try again.';
+
+        alertBox.classList.remove('hidden');
+        return true;
+    }
+}
+        
+async function handleBookingSubmit(e) {
+    e.preventDefault();
+
+    const selectedVenueObj = document.querySelector(
+        'input[name="venueSelect"]:checked'
+    );
+
+    if (!selectedVenueObj) {
+        alert('Please select a venue.');
+        return;
+    }
+
+   
+const token =
+    localStorage.getItem('nmamit_token') ||
+    localStorage.getItem('token');
+
+const savedUser =
+    localStorage.getItem('nmamit_user') ||
+    localStorage.getItem('currentUser');
+
+if (!token || !savedUser) {
+    alert('Your login session was not found. Please log in again.');
+    return;
+}
+
+try {
+    currentUser = JSON.parse(savedUser);
+} catch (error) {
+    console.error('Invalid saved user session:', error);
+    alert('Your saved session is invalid. Please log in again.');
+    return;
+}
+
+    const date = document.getElementById('bookingDate').value;
+    const startTime = document.getElementById('startTime').value;
+    const endTime = document.getElementById('endTime').value;
+
+    const startDateTime = new Date(`${date}T${startTime}`);
+    const endDateTime = new Date(`${date}T${endTime}`);
+
+    if (
+        !date ||
+        !startTime ||
+        !endTime ||
+        Number.isNaN(startDateTime.getTime()) ||
+        Number.isNaN(endDateTime.getTime()) ||
+        endDateTime <= startDateTime
+    ) {
+        alert('Please enter a valid date and time. End time must be after start time.');
+        return;
+    }
+
+    // Map the frontend form fields to the backend's expected fields.
+    const bookingData = {
+        eventTitle: document.getElementById('eventTitle').value.trim(),
+        venue: selectedVenueObj.value,
+        category: document.getElementById('eventCategory').value,
+        startTime: startDateTime.toISOString(),
+        endTime: endDateTime.toISOString(),
+        expectedAttendees:
+            parseInt(document.getElementById('audienceSize').value, 10) || 50,
+        description: document.getElementById('eventDescription').value.trim()
+    };
+
+    try {
+        const response = await fetch('http://localhost:5000/api/bookings', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(bookingData)
+        });
+
+        const result = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(
+                result.message || result.error ||
+                `Booking failed with status ${response.status}`
+            );
+        }
+
+        // Only update the interface after the backend accepts the booking.
+        alert('Booking submitted to the server successfully! Admin approval is pending.');
+
+        document.getElementById('bookingForm').reset();
+        document.getElementById('conflictAlert').classList.add('hidden');
+
+        // Refresh My Bookings from the backend in the next step.
+        switchTab('myBookingsTab');
+
+    } catch (error) {
+        console.error('Booking submission failed:', error);
+        alert('Booking was NOT confirmed by the server: ' + error.message);
+    }
+}
+
+
+        function changeView(view) {
+            currentCalendarView = view;
+            document.getElementById('btnViewMonth').className = view === 'month' ? 'px-3 py-1 text-xs font-semibold rounded-md bg-white text-nitte-burgundy shadow-xs' : 'px-3 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900';
+            document.getElementById('btnViewWeek').className = view === 'week' ? 'px-3 py-1 text-xs font-semibold rounded-md bg-white text-nitte-burgundy shadow-xs' : 'px-3 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900';
+            renderCalendar();
+        }
+
+        function navigateCalendar(delta) {
+            if (currentCalendarView === 'month') {
+                currentDate.setMonth(currentDate.getMonth() + delta);
+            } else {
+                currentDate.setDate(currentDate.getDate() + (delta * 7));
+            }
+            renderCalendar();
+        }
+
+        function jumpToToday() {
+            currentDate = new Date(2026, 9, 1); // Set to active mock period
+            renderCalendar();
+        }
+
+        
+async function renderCalendar() {
+    const grid = document.getElementById('calendarGrid');
+    const venueFilter = document.getElementById('filterVenue').value;
+    const categoryFilter = document.getElementById('filterCategory').value;
+
+    const monthNames = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+    ];
+
+    document.getElementById('calendarMonthLabel').innerText =
+        `${monthNames[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+
+    try {
+        const response = await fetch(
+            'http://localhost:5000/api/bookings/calendar'
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || 'Failed to load calendar events');
+        }
+
+        const serverBookings = Array.isArray(result.data)
+            ? result.data
+            : [];
+
+        // Convert MongoDB fields into the format used by the calendar.
+        const approvedBookings = serverBookings
+            .filter(b => String(b.status).toUpperCase() === 'APPROVED')
+            .map(b => ({
+                ...b,
+                id: b._id,
+                title: b.eventTitle,
+                category: b.category,
+                venue: b.venue,
+                date: b.startTime
+                    ? new Date(b.startTime).toLocaleDateString('en-CA')
+                    : '',
+                startTime: b.startTime
+                    ? new Date(b.startTime).toLocaleTimeString([], {
+                        hour: '2-digit', minute: '2-digit', hour12: false
+                    })
+                    : '',
+                endTime: b.endTime
+                    ? new Date(b.endTime).toLocaleTimeString([], {
+                        hour: '2-digit', minute: '2-digit', hour12: false
+                    })
+                    : '',
+                status: 'Approved'
+            }));
+
+        const filteredBookings = approvedBookings.filter(b => {
+            const venueMatch =
+                venueFilter === 'ALL' || b.venue === venueFilter;
+            const categoryMatch =
+                categoryFilter === 'ALL' || b.category === categoryFilter;
+
+            return venueMatch && categoryMatch;
+        });
+
+        if (currentCalendarView === 'month') {
+            renderMonthGrid(grid, filteredBookings);
+        } else {
+            renderWeekGrid(grid, filteredBookings);
+        }
+
+    } catch (error) {
+        console.error('Calendar loading failed:', error);
+        grid.innerHTML = `
+            <div class="p-6 text-center text-red-600">
+                Unable to load approved bookings: ${error.message}
+            </div>`;
+    }
+}
+
+
+        
+function renderMonthGrid(container, filteredBookings) {
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+
+    const firstDayIndex = new Date(year, month, 1).getDay();
+    const totalDays = new Date(year, month + 1, 0).getDate();
+
+    // Normalize dates into YYYY-MM-DD format.
+    // Use local date components to avoid UTC date shifts.
+    function getLocalDateString(value) {
+        if (!value) return '';
+
+        const date = value instanceof Date ? value : new Date(value);
+
+        if (Number.isNaN(date.getTime())) return '';
+
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+
+        return `${y}-${m}-${d}`;
+    }
+
+    let html = `
+        <div class="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-center text-xs font-bold text-slate-600">
+            <div class="py-2.5">Sun</div>
+            <div class="py-2.5">Mon</div>
+            <div class="py-2.5">Tue</div>
+            <div class="py-2.5">Wed</div>
+            <div class="py-2.5">Thu</div>
+            <div class="py-2.5">Fri</div>
+            <div class="py-2.5">Sat</div>
+        </div>
+        <div class="grid grid-cols-7 auto-rows-fr gap-px bg-slate-200">
+    `;
+
+    // Empty slots before the first day
+    for (let i = 0; i < firstDayIndex; i++) {
+        html += `<div class="bg-slate-50/50 min-h-[110px]"></div>`;
+    }
+
+    // Calendar days
+    for (let day = 1; day <= totalDays; day++) {
+        const dateStr =
+            `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+        const dayEvents = filteredBookings.filter(event => {
+            // The API-mapped date is preferred; otherwise use startTime.
+            const eventDate = event.date
+                ? getLocalDateString(event.date)
+                : getLocalDateString(event.startTime);
+
+            return eventDate === dateStr;
+        });
+
+        const now = new Date();
+        const isToday =
+            day === now.getDate() &&
+            month === now.getMonth() &&
+            year === now.getFullYear();
+
+        html += `
+            <div class="bg-white min-h-[110px] p-1.5 flex flex-col justify-between hover:bg-slate-50/80 transition-all">
+                <div class="flex justify-between items-center mb-1">
+                    <span class="text-xs font-bold ${
+                        isToday
+                            ? 'bg-nitte-burgundy text-white w-6 h-6 rounded-full flex items-center justify-center'
+                            : 'text-slate-700'
+                    }">${day}</span>
+                </div>
+                <div class="space-y-1 overflow-y-auto max-h-[85px] custom-scrollbar">
+                    ${dayEvents.map(event => getEventBadgeHTML(event)).join('')}
+                </div>
+            </div>
+        `;
+    }
+
+    html += `</div>`;
+    container.innerHTML = html;
+}
+
+
+        function renderWeekGrid(container, filteredBookings) {
+            const startOfWeek = new Date(currentDate);
+            startOfWeek.setDate(currentDate.getDate() - currentDate.getDay());
+
+            let html = `
+                <div class="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-center text-xs font-bold text-slate-600">
+            `;
+
+            const days = [];
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(startOfWeek);
+                d.setDate(startOfWeek.getDate() + i);
+                days.push(d);
+                const dateStr = `${d.getMonth()+1}/${d.getDate()}`;
+                html += `<div class="py-2.5">${d.toLocaleDateString('en', { weekday: 'short' })} <span class="text-slate-400 font-normal">(${dateStr})</span></div>`;
+            }
+            html += `</div><div class="grid grid-cols-7 auto-rows-fr gap-px bg-slate-200">`;
+
+            days.forEach(d => {
+                const year = d.getFullYear();
+                const month = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                const dateStr = `${year}-${month}-${day}`;
+                const dayEvents = filteredBookings.filter(b => b.date === dateStr);
+
+                html += `
+                    <div class="bg-white min-h-[220px] p-2 space-y-1.5 overflow-y-auto custom-scrollbar">
+                        ${dayEvents.map(ev => getEventBadgeHTML(ev, true)).join('')}
+                    </div>
+                `;
+            });
+
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        function getEventBadgeHTML(ev, detailed = false) {
+            const categoryColors = {
+                'Academic': 'bg-indigo-50 border-indigo-200 text-indigo-800 hover:bg-indigo-100',
+                'Cultural': 'bg-pink-50 border-pink-200 text-pink-800 hover:bg-pink-100',
+                'Sports': 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100',
+                'Club Event': 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100',
+                'Workshop': 'bg-purple-50 border-purple-200 text-purple-800 hover:bg-purple-100'
+            };
+
+            const badgeClass = categoryColors[ev.category] || 'bg-slate-100 border-slate-200 text-slate-800';
+
+            return `
+                <div onclick="openEventModal('${ev.id}')" class="p-1.5 rounded-lg border text-[11px] cursor-pointer shadow-2xs transition-all ${badgeClass}">
+                    <div class="font-bold truncate">${ev.title}</div>
+                    <div class="text-[10px] opacity-80 truncate"><i class="fa-solid fa-location-dot mr-0.5"></i> ${ev.venue}</div>
+                    <div class="text-[10px] opacity-80"><i class="fa-regular fa-clock mr-0.5"></i> ${ev.startTime} - ${ev.endTime}</div>
+                </div>
+            `;
+        }
+
+        function openEventModal(bookingId) {
+            const ev = bookings.find(b => b.id === bookingId);
+            if (!ev) return;
+
+            document.getElementById('eventModalTitle').innerText = ev.title;
+            document.getElementById('eventModalCategory').innerText = ev.category;
+            document.getElementById('eventModalVenue').innerText = ev.venue;
+            document.getElementById('eventModalDept').innerText = ev.dept;
+            document.getElementById('eventModalDate').innerText = ev.date;
+            document.getElementById('eventModalTime').innerText = `${ev.startTime} - ${ev.endTime}`;
+            document.getElementById('eventModalOrganizer').innerText = ev.organizer;
+            document.getElementById('eventModalDesc').innerText = ev.description || 'No specific description provided.';
+            document.getElementById('eventModalAudience').innerText = ev.audience;
+
+            const statusBadge = document.getElementById('eventModalStatus');
+            statusBadge.innerText = ev.status;
+            statusBadge.className = ev.status === 'Approved' ? 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800' :
+                                   ev.status === 'Pending' ? 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800' :
+                                   'px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800';
+
+            document.getElementById('eventModal').classList.remove('hidden');
+        }
+
+        function closeEventModal() {
+            document.getElementById('eventModal').classList.add('hidden');
+        }
+
+        
+async function renderMyBookings() {
+    const list = document.getElementById('myBookingsList');
+
+    if (!currentUser) {
+        list.innerHTML = `
+            <div class="p-8 text-center text-slate-500 bg-white rounded-xl border border-slate-200 text-sm">
+                Please log in with an @nmamit.in account to view your reservations.
+            </div>`;
+        return;
+    }
+
+    list.innerHTML = `
+        <div class="p-8 text-center text-slate-500 bg-white rounded-xl border border-slate-200 text-sm">
+            Loading your reservations...
+        </div>`;
+
+    try {
+        // Fetch bookings from the backend using the saved login token.
+        const data = await apiGetMyBookings();
+
+        // Support either an array response or { bookings: [...] }.
+        const myItems = Array.isArray(data)
+            ? data
+            : (data.bookings || data.data || []);
+
+        if (myItems.length === 0) {
+            list.innerHTML = `
+                <div class="p-8 text-center text-slate-500 bg-white rounded-xl border border-slate-200 text-sm">
+                    No bookings found for <strong>${currentUser.email}</strong>.
+                </div>`;
+            return;
+        }
+
+        const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        })[ch]);
+
+        const formatDate = value => {
+            if (!value) return '';
+            const d = new Date(value);
+            return Number.isNaN(d.getTime())
+                ? escapeHTML(value)
+                : d.toLocaleDateString('en-CA', { timeZone: 'UTC' });
+        };
+
+        const formatTime = value => {
+            if (!value) return '';
+            const d = new Date(value);
+
+            if (Number.isNaN(d.getTime())) {
+                return escapeHTML(value);
+            }
+
+            return d.toLocaleTimeString('en-GB', {
+                hour: '2-digit',
+                minute: '2-digit',
+                timeZone: 'UTC'
+            });
+        };
+
+        list.innerHTML = myItems.map(item => {
+            const id = item._id || item.id;
+            const title = item.eventTitle || item.title || 'Untitled event';
+            const venue = item.venue || '';
+            const status = String(item.status || 'PENDING').toUpperCase();
+
+            const statusLabel = {
+                APPROVED: 'Approved',
+                PENDING: 'Pending',
+                REJECTED: 'Rejected'
+            }[status] || status;
+
+            const statusClass = {
+                APPROVED: 'bg-emerald-100 text-emerald-800',
+                PENDING: 'bg-amber-100 text-amber-800',
+                REJECTED: 'bg-red-100 text-red-800'
+            }[status] || 'bg-slate-100 text-slate-700';
+
+            const start = new Date(item.startTime);
+            const end = new Date(item.endTime);
+            const validTimes = !Number.isNaN(start.getTime()) &&
+                               !Number.isNaN(end.getTime());
+
+            const date = item.startTime
+                ? formatDate(item.startTime)
+                : escapeHTML(item.date || '');
+
+            const times = validTimes
+                ? `${formatTime(item.startTime)} - ${formatTime(item.endTime)}`
+                : `${escapeHTML(item.startTime || '')} - ${escapeHTML(item.endTime || '')}`;
+
+            return `
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div class="space-y-1">
+                        <div class="flex items-center space-x-2">
+                            <span class="font-bold text-sm text-slate-800">${escapeHTML(title)}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${statusClass}">
+                                ${statusLabel}
+                            </span>
+                        </div>
+                        <div class="text-xs text-slate-500 flex flex-wrap gap-x-4 gap-y-1">
+                            <span><i class="fa-solid fa-location-dot text-nitte-burgundy mr-1"></i>${escapeHTML(venue)}</span>
+                            <span><i class="fa-solid fa-calendar mr-1"></i>${date}</span>
+                            <span><i class="fa-solid fa-clock mr-1"></i>${times}</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-2 w-full sm:w-auto justify-end border-t sm:border-0 pt-2 sm:pt-0 border-slate-100">
+                        <button onclick="viewServerBooking('${escapeHTML(id)}')"
+                            class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg">
+                            View
+                        </button>
+                    </div>
+                </div>`;
+        }).join('');
+
+    } catch (error) {
+        console.error('Failed to load my bookings:', error);
+
+        list.innerHTML = `
+            <div class="p-8 text-center text-red-600 bg-white rounded-xl border border-red-200 text-sm">
+                Could not load bookings: ${String(error.message || error)}
+                <br><br>
+                Check that your backend is running and you are logged in.
+            </div>`;
+    }
+}
+
+function viewServerBooking(bookingId) {
+    alert('Booking ID: ' + bookingId +
+          '\nOpen MongoDB Atlas to view its full details.');
+}
+
+        function cancelBooking(id) {
+            if (confirm('Are you sure you want to cancel this booking request?')) {
+                bookings = bookings.filter(b => b.id !== id);
+                saveState();
+                renderMyBookings();
+                renderCalendar();
+                updateBadges();
+            }
+        }
+
+        
+async function renderAdminDesk() {
+    const list = document.getElementById('adminRequestsList');
+    const statusFilter = document.getElementById('adminStatusFilter').value;
+
+    const token =
+        localStorage.getItem('nmamit_token') ||
+        localStorage.getItem('token');
+
+    if (!token) {
+        list.innerHTML = `
+            <div class="p-8 text-center text-red-600 bg-white rounded-xl border">
+                Admin session not found. Please log in again.
+            </div>`;
+        return;
+    }
+
+    list.innerHTML = `
+        <div class="p-8 text-center text-slate-500 bg-white rounded-xl border">
+            Loading booking requests...
+        </div>`;
+
+    try {
+        const response = await fetch('http://localhost:5000/api/bookings/admin', {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || 'Could not load bookings');
+        }
+
+        const allBookings = Array.isArray(result.data) ? result.data : [];
+
+        // Map MongoDB fields to the fields used by the Admin Desk
+        const normalizedBookings = allBookings.map(b => ({
+            id: b._id,
+            title: b.eventTitle || 'Untitled event',
+            dept: b.department || b.organizer?.department || '',
+            venue: b.venue || '',
+            date: b.startTime ? new Date(b.startTime).toLocaleDateString() : '',
+            startTime: b.startTime
+                ? new Date(b.startTime).toLocaleTimeString([], {
+                    hour: '2-digit', minute: '2-digit'
+                  })
+                : '',
+            endTime: b.endTime
+                ? new Date(b.endTime).toLocaleTimeString([], {
+                    hour: '2-digit', minute: '2-digit'
+                  })
+                : '',
+            organizer: b.organizer?.name || 'Unknown',
+            userEmail: b.organizer?.email || '',
+            description: b.description || '',
+            status: String(b.status || 'PENDING').toUpperCase()
+        }));
+
+        const filtered = normalizedBookings.filter(b => {
+            if (statusFilter === 'ALL') return true;
+            return b.status === statusFilter.toUpperCase();
+        });
+
+        if (filtered.length === 0) {
+            list.innerHTML = `
+                <div class="p-8 text-center text-slate-500 bg-white rounded-xl border border-slate-200 text-sm">
+                    No venue requests matching status "${statusFilter}".
+                </div>`;
+            return;
+        }
+
+        list.innerHTML = filtered.map(b => `
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-100 pb-3">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-nitte-burgundy bg-rose-50 px-2 py-0.5 rounded">${b.dept}</span>
+                        <h3 class="font-bold text-base text-slate-800 mt-1">${b.title}</h3>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-xs font-bold ${
+                        b.status === 'APPROVED'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : b.status === 'PENDING'
+                                ? 'bg-amber-100 text-amber-800'
+                                : 'bg-red-100 text-red-800'
+                    }">${b.status}</span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-slate-50 p-3 rounded-lg border border-slate-100">
+                    <div>
+                        <span class="text-slate-400 block text-[10px]">Venue</span>
+                        <span class="font-semibold text-slate-700">${b.venue}</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block text-[10px]">Date & Time</span>
+                        <span class="font-semibold text-slate-700">${b.date} (${b.startTime} - ${b.endTime})</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block text-[10px]">Organizer</span>
+                        <span class="font-semibold text-slate-700">${b.organizer}</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block text-[10px]">User Email</span>
+                        <span class="font-mono text-[11px] text-slate-700">${b.userEmail}</span>
+                    </div>
+                </div>
+
+                ${b.description ? `
+                    <p class="text-xs text-slate-600 bg-slate-50 p-2 rounded border border-slate-100">
+                        <strong>Note:</strong> ${b.description}
+                    </p>` : ''}
+
+                <div class="flex justify-end space-x-2 pt-1">
+                    ${b.status !== 'APPROVED' ? `
+                        <button onclick="updateStatus('${b.id}', 'APPROVED')"
+                            class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg">
+                            Approve Slot
+                        </button>` : ''}
+
+                    ${b.status !== 'REJECTED' ? `
+                        <button onclick="updateStatus('${b.id}', 'REJECTED')"
+                            class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-lg">
+                            Reject
+                        </button>` : ''}
+                </div>
+            </div>
+        `).join('');
+
+    } catch (error) {
+        console.error('Admin booking fetch failed:', error);
+
+        list.innerHTML = `
+            <div class="p-8 text-center text-red-600 bg-white rounded-xl border">
+                Could not load booking requests: ${error.message}
+            </div>`;
+    }
+}
+
+        
+async function updateStatus(id, newStatus) {
+    const token =
+        localStorage.getItem('nmamit_token') ||
+        localStorage.getItem('token');
+
+    if (!token) {
+        alert('Please log in with your admin account.');
+        return;
+    }
+
+    const status = String(newStatus).toUpperCase();
+
+    if (!['APPROVED', 'REJECTED'].includes(status)) {
+        alert('Invalid booking status.');
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `http://localhost:5000/api/bookings/${id}/review`,
+            {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ status })
+            }
+        );
+
+        const result = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(
+                result.message || 'Failed to update booking status.'
+            );
+        }
+
+        alert(
+            status === 'APPROVED'
+                ? 'Booking approved successfully!'
+                : 'Booking rejected successfully!'
+        );
+
+        // Reload requests from MongoDB
+        await renderAdminDesk();
+
+        // Refresh other portal sections if these functions exist
+        if (typeof renderCalendar === 'function') {
+            renderCalendar();
+        }
+
+        if (typeof renderMyBookings === 'function') {
+            renderMyBookings();
+        }
+
+        if (typeof updateBadges === 'function') {
+            updateBadges();
+        }
+
+    } catch (error) {
+        console.error('Status update failed:', error);
+        alert('Could not update booking: ' + error.message);
+    }
+}
+
+        function updateBadges() {
+            const pendingCount = bookings.filter(b => b.status === 'Pending').length;
+            const pendingBadge = document.getElementById('pendingBadge');
+            if (pendingCount > 0) {
+                pendingBadge.innerText = pendingCount;
+                pendingBadge.classList.remove('hidden');
+            } else {
+                pendingBadge.classList.add('hidden');
+            }
+
+            if (currentUser) {
+                const userCount = bookings.filter(b => b.userEmail === currentUser.email).length;
+                const userBadge = document.getElementById('userBookingBadge');
+                if (userCount > 0) {
+                    userBadge.innerText = userCount;
+                    userBadge.classList.remove('hidden');
+                } else {
+                    userBadge.classList.add('hidden');
+                }
+            }
+        }
+    
+document.getElementById('logoutButton')?.addEventListener('click', () => {
+    localStorage.removeItem('currentUser');
+    localStorage.removeItem('token');
+    localStorage.removeItem('nmamit_user');
+    localStorage.removeItem('nmamit_token');
+
+    window.location.href = 'login.html';
+});
+
+    </script>
+</body>
+</html>
